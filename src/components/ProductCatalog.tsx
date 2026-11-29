@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { Fragment, useMemo, useState } from 'react';
 import { Check, Plus, Search } from 'lucide-react';
 import { PackSize, Product, ProductCategory } from '../types';
 import { ProductImage } from './ProductImage';
@@ -175,7 +175,7 @@ export function ProductCatalog({
         </div>
       ) : (
         <div className="mt-6 sm:mt-8 grid grid-cols-1 gap-4 sm:gap-7 sm:grid-cols-2 lg:grid-cols-3">
-          {filteredProducts.map((product) => {
+          {filteredProducts.map((product, index) => {
             const currentPack = selectedPacks[product.id] ?? (Object.keys(product.packs)[0] as PackSize);
             const variant = product.packs[currentPack];
             const hasPrice = Boolean(variant && variant.priceInr > 0);
@@ -184,6 +184,18 @@ export function ProductCatalog({
             const isAdded = Boolean(recentlyAdded[product.id]);
 
             return (
+              <Fragment key={product.id}>
+                {activeCategory === 'All' &&
+                  (index === 0 || product.category !== filteredProducts[index - 1].category) && (
+                    <div className="col-span-full mt-5 border-b border-[#173C2B]/12 pb-3 first:mt-0">
+                      <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[#987B43]">
+                        Zestora Hills Collection
+                      </p>
+                      <h3 className="mt-1 font-serif text-2xl sm:text-3xl font-medium text-[#173C2B]">
+                        {product.category === 'Whole Spices' ? 'Whole Spices' : product.category === 'Estate Coffee' ? 'Coffee Collection' : product.category === 'Infused Teas' ? 'Herbal Infusions' : product.category}
+                      </h3>
+                    </div>
+                  )}
               <article
                 key={product.id}
                 className="group flex flex-col overflow-hidden rounded-lg border border-[#173C2B]/10 bg-[#F8F5EC] transition-transform duration-200 hover:-translate-y-0.5"
@@ -302,6 +314,7 @@ export function ProductCatalog({
                   </div>
                 </div>
               </article>
+              </Fragment>
             );
           })}
         </div>
